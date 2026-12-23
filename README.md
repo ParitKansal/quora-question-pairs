@@ -4,6 +4,7 @@ Detects whether two Quora questions are duplicates. A GPU-accelerated training n
 
 - **Training notebook:** [`Quora_Question_Pairs.ipynb`](Quora_Question_Pairs.ipynb) (24 sections, end-to-end)
 - **Inference service:** [`app/`](app/) — FastAPI wrapper around the trained Siamese LSTM, CPU-only, no retraining needed
+- **Timeline:** originally built October 2023; updated July 2026 with Optuna tuning and the Siamese LSTM. The results below are from the July 2026 run.
 
 ---
 
@@ -89,7 +90,7 @@ Exact metrics vary run-to-run (Optuna trials, seeds, epochs). Each notebook run 
 quora-question-pairs/
 ├── Quora_Question_Pairs.ipynb   # end-to-end training notebook (24 sections)
 ├── README.md
-├── requirements-training.txt    # full training environment (Colab/RAPIDS, GPU)
+├── requirements.txt             # full training environment (Colab/RAPIDS, GPU)
 ├── .gitignore
 │
 ├── artifacts/                   # trained models, committed — ready for inference
@@ -107,7 +108,7 @@ quora-question-pairs/
 └── data/                        # local dataset cache (gitignored, populated by kagglehub)
 ```
 
-**Why two requirements files?** `requirements-training.txt` is the heavy GPU environment needed to *run the notebook* (RAPIDS, XGBoost/LightGBM/CatBoost, Optuna, gensim, PyTorch). `app/requirements.txt` is the minimal set needed to *serve* the trained LSTM (`fastapi`, `uvicorn`, `torch` — nothing else).
+**Why two requirements files?** `requirements.txt` is the heavy GPU environment needed to *run the notebook* (RAPIDS, XGBoost/LightGBM/CatBoost, Optuna, gensim, PyTorch). `app/requirements.txt` is the minimal set needed to *serve* the trained LSTM (`fastapi`, `uvicorn`, `torch` — nothing else).
 
 ---
 
@@ -226,7 +227,7 @@ There are **two separate, non-interchangeable inference paths**, since the two m
 Training needs a CUDA GPU (Colab or similar) for RAPIDS, GPU gradient boosting, and PyTorch:
 
 ```bash
-pip install -r requirements-training.txt
+pip install -r requirements.txt
 ```
 
 Then run [`Quora_Question_Pairs.ipynb`](Quora_Question_Pairs.ipynb) top to bottom. Notes:
@@ -234,7 +235,7 @@ Then run [`Quora_Question_Pairs.ipynb`](Quora_Question_Pairs.ipynb) top to botto
 - **Kaggle credentials** — section 2 sets up the Kaggle API token; the dataset then downloads automatically via `kagglehub` (section 4).
 - **Word2Vec** — `word2vec-google-news-300` (1.6 GB) downloads automatically via `gensim.downloader` on first run and is cached locally.
 - **RAPIDS is optional** — if `cudf`/`cupy` are unavailable, preprocessing transparently falls back to CPU pandas.
-- Key dependency groups in [`requirements-training.txt`](requirements-training.txt): gradient boosting (`xgboost`, `lightgbm`, `catboost`), tuning (`optuna`), NLP (`gensim`, `nltk`, `rapidfuzz`), deep learning (`torch`), and optionally RAPIDS (`cudf-cu12`, `cupy-cuda12x`). See the file for exact pins.
+- Key dependency groups in [`requirements.txt`](requirements.txt): gradient boosting (`xgboost`, `lightgbm`, `catboost`), tuning (`optuna`), NLP (`gensim`, `nltk`, `rapidfuzz`), deep learning (`torch`), and optionally RAPIDS (`cudf-cu12`, `cupy-cuda12x`). See the file for exact pins.
 
 ---
 
